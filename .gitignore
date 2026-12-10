@@ -1,0 +1,15 @@
+# NEVER commit your secret local Ed25519 Keygen Portal!
+keygen_portal/
+
+# Flutter / Dart / Build artifacts
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+.env
+*.keystore
+*.jks
