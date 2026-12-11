@@ -74,9 +74,12 @@ class UpdateService {
           downloadUrl = url;
           break;
         }
-        if (platform == 'windows' && name.endsWith('.zip')) {
+        if (platform == 'windows' && name == 'countmarble-setup.exe') {
           downloadUrl = url;
           break;
+        }
+        if (platform == 'windows' && name.endsWith('.zip')) {
+          downloadUrl = url;
         }
       }
 
