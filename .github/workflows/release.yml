@@ -44,6 +44,7 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($tag) -or $tag -eq "main") { $tag = "manual" }
           New-Item -ItemType Directory -Force -Path dist/windows | Out-Null
           Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "dist/windows/CountMarble-Windows-$tag.zip" -Force
+          Copy-Item "dist/windows/CountMarble-Windows-$tag.zip" -Destination "dist/windows/CountMarble-Windows.zip" -Force
           Copy-Item "build/windows/x64/runner/Release/count_marble.exe" -Destination "dist/windows/count_marble.exe" -Force
 
       - name: Upload Windows Artifact
@@ -90,6 +91,7 @@ jobs:
           if [ -z "$TAG" ] || [ "$TAG" = "main" ]; then TAG="manual"; fi
           mkdir -p dist/android
           cp build/app/outputs/flutter-apk/app-release.apk "dist/android/CountMarble-Android-$TAG.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/android/CountMarble-Android.apk"
 
       - name: Upload Android Artifact
         uses: actions/upload-artifact@v4
