@@ -1,7 +1,7 @@
 class AppConfig {
   static const String appName = 'CountMarble';
-  static const String appVersion = '1.0.1';
-  static const int versionCode = 2;
+  static const String appVersion = '1.0.2';
+  static const int versionCode = 3;
 
   // Target Supabase Backend
   static const String supabaseUrl = 'https://tzhxoutkaaeluewrazri.supabase.co';

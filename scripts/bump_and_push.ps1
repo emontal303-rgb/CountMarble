@@ -71,9 +71,7 @@ git tag -f "v$newVer"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "4/4 Pushing to GitHub (triggers cloud build for .exe & .apk)..." -ForegroundColor Magenta
-git push origin main
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-git push origin "v$newVer" --force
+git push origin main "+refs/tags/v${newVer}:refs/tags/v${newVer}"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "`nDone! GitHub Actions is now building Windows (.exe) & Android (.apk) in the cloud." -ForegroundColor Green
