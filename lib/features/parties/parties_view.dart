@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/repositories/erp_repository.dart';
 import '../../core/services/invoice_pdf_service.dart';
+import '../../core/utils/number_formatter.dart';
+import '../../core/widgets/responsive_form_page.dart';
 
 class PartiesView extends ConsumerWidget {
   const PartiesView({super.key});
@@ -63,7 +65,7 @@ class PartiesView extends ConsumerWidget {
                         child: ListTile(
                           leading: const CircleAvatar(child: Icon(Icons.person)),
                           title: Text(c['name'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
-                          subtitle: Text('الهاتف: ${c['phone']}  |  الرصيد الجاري: ${c['current_balance']} ج.م'),
+                          subtitle: Text('الهاتف: ${c['phone']}  |  الرصيد الجاري: ${AppNum.fmt(c['current_balance'])} ج.م'),
                           trailing: Wrap(
                             spacing: 6,
                             children: [
@@ -126,7 +128,7 @@ class PartiesView extends ConsumerWidget {
                           ),
                           title: Text('${s['name']} — [${s['category_name']}]', style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Text(
-                            '${isForeign ? 'مورد خارج مصر (استيراد USD)' : 'مورد داخل مصر (محلي EGP)'}  |  الرصيد: ${s['current_balance']} ${s['currency']}',
+                            '${isForeign ? 'مورد خارج مصر (استيراد USD)' : 'مورد داخل مصر (محلي EGP)'}  |  الرصيد: ${AppNum.fmt(s['current_balance'])} ${s['currency']}',
                           ),
                           trailing: Wrap(
                             spacing: 6,
@@ -155,34 +157,35 @@ class PartiesView extends ConsumerWidget {
     final nameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
     final balCtrl = TextEditingController(text: '0');
-    await showDialog(
+    await showResponsiveForm(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('إضافة عميل جديد'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'اسم العميل')),
-            TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: 'رقم الواتساب / الهاتف')),
-            TextField(controller: balCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الرصيد الافتتاحي (ج.م)')),
-          ],
+      title: 'إضافة عميل جديد',
+      icon: Icons.person_add_alt_1_rounded,
+      saveLabel: 'حفظ العميل',
+      fields: [
+        TextField(
+          controller: nameCtrl,
+          decoration: const InputDecoration(labelText: 'اسم العميل', border: OutlineInputBorder()),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          FilledButton(
-            onPressed: () async {
-              if (nameCtrl.text.trim().isEmpty) return;
-              await ref.read(erpRepositoryProvider.notifier).saveCustomer(
-                    name: nameCtrl.text.trim(),
-                    phone: phoneCtrl.text.trim(),
-                    openingBalance: double.tryParse(balCtrl.text) ?? 0,
-                  );
-              if (context.mounted) Navigator.pop(context);
-            },
-            child: const Text('حفظ'),
-          ),
-        ],
-      ),
+        TextField(
+          controller: phoneCtrl,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(labelText: 'رقم الواتساب / الهاتف', border: OutlineInputBorder()),
+        ),
+        TextField(
+          controller: balCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(labelText: 'الرصيد الافتتاحي (ج.م)', border: OutlineInputBorder()),
+        ),
+      ],
+      onSave: () async {
+        if (nameCtrl.text.trim().isEmpty) return;
+        await ref.read(erpRepositoryProvider.notifier).saveCustomer(
+              name: nameCtrl.text.trim(),
+              phone: phoneCtrl.text.trim(),
+              openingBalance: double.tryParse(balCtrl.text) ?? 0,
+            );
+      },
     );
   }
 
@@ -193,74 +196,74 @@ class PartiesView extends ConsumerWidget {
     String scope = 'local';
     String cat = erp.supplierCategories.first;
 
-    await showDialog(
+    await showResponsiveForm(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('إضافة مورد جديد'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'اسم المورد')),
-              DropdownButtonFormField<String>(
-                value: scope,
-                decoration: const InputDecoration(labelText: 'نطاق المورد'),
-                items: const [
-                  DropdownMenuItem(value: 'local', child: Text('داخل مصر (جنيه مصري EGP)')),
-                  DropdownMenuItem(value: 'foreign', child: Text('خارج مصر — استيراد (دولار USD)')),
-                ],
-                onChanged: (v) => scope = v ?? 'local',
-              ),
-              DropdownButtonFormField<String>(
-                value: cat,
-                decoration: const InputDecoration(labelText: 'تصنيف المورد'),
-                items: erp.supplierCategories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-                onChanged: (v) => cat = v ?? cat,
-              ),
-              TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: 'الهاتف')),
-              TextField(controller: balCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الرصيد الافتتاحي')),
-            ],
-          ),
+      title: 'إضافة مورد جديد',
+      icon: Icons.storefront_rounded,
+      saveLabel: 'حفظ المورد',
+      fields: [
+        TextField(
+          controller: nameCtrl,
+          decoration: const InputDecoration(labelText: 'اسم المورد', border: OutlineInputBorder()),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          FilledButton(
-            onPressed: () async {
-              if (nameCtrl.text.trim().isEmpty) return;
-              await ref.read(erpRepositoryProvider.notifier).saveSupplier(
-                    name: nameCtrl.text.trim(),
-                    scope: scope,
-                    categoryName: cat,
-                    phone: phoneCtrl.text.trim(),
-                    openingBalance: double.tryParse(balCtrl.text) ?? 0,
-                  );
-              if (context.mounted) Navigator.pop(context);
-            },
-            child: const Text('حفظ'),
-          ),
-        ],
-      ),
+        DropdownButtonFormField<String>(
+          initialValue: scope,
+          decoration: const InputDecoration(labelText: 'نطاق المورد', border: OutlineInputBorder()),
+          items: const [
+            DropdownMenuItem(value: 'local', child: Text('داخل مصر (جنيه مصري EGP)')),
+            DropdownMenuItem(value: 'foreign', child: Text('خارج مصر — استيراد (دولار USD)')),
+          ],
+          onChanged: (v) => scope = v ?? 'local',
+        ),
+        DropdownButtonFormField<String>(
+          initialValue: cat,
+          decoration: const InputDecoration(labelText: 'تصنيف المورد', border: OutlineInputBorder()),
+          items: erp.supplierCategories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+          onChanged: (v) => cat = v ?? cat,
+        ),
+        TextField(
+          controller: phoneCtrl,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(labelText: 'الهاتف', border: OutlineInputBorder()),
+        ),
+        TextField(
+          controller: balCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(labelText: 'الرصيد الافتتاحي', border: OutlineInputBorder()),
+        ),
+      ],
+      onSave: () async {
+        if (nameCtrl.text.trim().isEmpty) return;
+        await ref.read(erpRepositoryProvider.notifier).saveSupplier(
+              name: nameCtrl.text.trim(),
+              scope: scope,
+              categoryName: cat,
+              phone: phoneCtrl.text.trim(),
+              openingBalance: double.tryParse(balCtrl.text) ?? 0,
+            );
+      },
     );
   }
 
   Future<void> _addSupplierCategoryDialog(BuildContext context, WidgetRef ref) async {
     final ctrl = TextEditingController();
-    await showDialog(
+    await showResponsiveForm(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('إضافة تصنيف موردين جديد'),
-        content: TextField(controller: ctrl, decoration: const InputDecoration(labelText: 'اسم التصنيف (مثال: أحجار، شحن بحري)')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          FilledButton(
-            onPressed: () {
-              ref.read(erpRepositoryProvider.notifier).addSupplierCategory(ctrl.text);
-              Navigator.pop(context);
-            },
-            child: const Text('إضافة'),
+      title: 'إضافة تصنيف موردين جديد',
+      icon: Icons.category_rounded,
+      saveLabel: 'إضافة التصنيف',
+      fields: [
+        TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(
+            labelText: 'اسم التصنيف (مثال: أحجار، شحن بحري)',
+            border: OutlineInputBorder(),
           ),
-        ],
-      ),
+        ),
+      ],
+      onSave: () async {
+        ref.read(erpRepositoryProvider.notifier).addSupplierCategory(ctrl.text);
+      },
     );
   }
 

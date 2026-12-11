@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/repositories/erp_repository.dart';
+import '../../core/utils/number_formatter.dart';
 
 class ExpensesAndHrView extends ConsumerWidget {
   const ExpensesAndHrView({super.key});
@@ -46,7 +47,7 @@ class ExpensesAndHrView extends ConsumerWidget {
                                       leading: const Icon(Icons.money_off_rounded),
                                       title: Text(e['category_name'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
                                       subtitle: Text(e['notes'] as String? ?? ''),
-                                      trailing: Text('${e['amount']} ج.م', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                                      trailing: Text('${AppNum.fmt(e['amount'])} ج.م', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
                                     ),
                                   );
                                 },
@@ -64,7 +65,7 @@ class ExpensesAndHrView extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('إجمالي الرواتب المصروفة: ${erp.totalPayroll.toStringAsFixed(2)} ج.م', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text('إجمالي الرواتب المصروفة: ${AppNum.fmt(erp.totalPayroll)} ج.م', style: const TextStyle(fontWeight: FontWeight.bold)),
                           FilledButton.icon(onPressed: () => _addEmployeeDialog(context, ref), icon: const Icon(Icons.person_add), label: const Text('إضافة موظف')),
                         ],
                       ),
@@ -80,7 +81,7 @@ class ExpensesAndHrView extends ConsumerWidget {
                                     child: ListTile(
                                       leading: const CircleAvatar(child: Icon(Icons.badge)),
                                       title: Text('${emp['full_name']} — ${emp['job_title']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                                      subtitle: Text('الراتب الأساسي: ${emp['base_salary']} ج.م'),
+                                      subtitle: Text('الراتب الأساسي: ${AppNum.fmt(emp['base_salary'])} ج.م'),
                                       trailing: FilledButton.tonal(
                                         onPressed: () => _paySalaryDialog(context, ref, emp),
                                         child: const Text('صرف راتب'),

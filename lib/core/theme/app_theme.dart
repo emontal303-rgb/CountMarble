@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -18,12 +20,24 @@ class ThemeSettings {
 }
 
 class ThemeNotifier extends StateNotifier<ThemeSettings> {
-  ThemeNotifier() : super(const ThemeSettings());
+  static const _windowChannel = MethodChannel('count_marble/window_theme');
+
+  ThemeNotifier() : super(const ThemeSettings()) {
+    Future.microtask(() => _syncWindowsTitleBar(state.mode));
+  }
+
+  void _syncWindowsTitleBar(ThemeMode mode) {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
+      _windowChannel
+          .invokeMethod<void>('setDarkTitleBar', mode == ThemeMode.dark)
+          .catchError((_) {});
+    }
+  }
 
   void toggleMode() {
-    state = state.copyWith(
-      mode: state.mode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light,
-    );
+    final next = state.mode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    state = state.copyWith(mode: next);
+    _syncWindowsTitleBar(next);
   }
 
   void setFontLevel(int level) => state = state.copyWith(fontLevel: level.clamp(-3, 3));

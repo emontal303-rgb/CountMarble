@@ -69,8 +69,8 @@ class _MobileShellState extends ConsumerState<MobileShell> {
             ),
             ListTile(
               leading: const Icon(Icons.grid_view_rounded),
-              title: const Text('منيو الأصناف'),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const Scaffold(appBar: _SubBar('منيو الأصناف'), body: ItemsMenuView()))),
+              title: const Text('قائمة الأصناف'),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const Scaffold(appBar: _SubBar('قائمة الأصناف'), body: ItemsMenuView()))),
             ),
             ListTile(
               leading: const Icon(Icons.local_shipping_rounded),

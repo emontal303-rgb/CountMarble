@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/repositories/erp_repository.dart';
+import '../../core/utils/number_formatter.dart';
 
 class ReportsCenterView extends ConsumerWidget {
   const ReportsCenterView({super.key});
@@ -29,12 +30,12 @@ class ReportsCenterView extends ConsumerWidget {
                 ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Card(child: ListTile(title: const Text('إجمالي المبيعات'), trailing: Text('${erp.totalSales.toStringAsFixed(2)} ج.م', style: const TextStyle(fontWeight: FontWeight.bold)))),
-                    Card(child: ListTile(title: const Text('صافي الأرباح'), trailing: Text('${erp.totalProfit.toStringAsFixed(2)} ج.م', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green)))),
+                    Card(child: ListTile(title: const Text('إجمالي المبيعات'), trailing: Text('${AppNum.fmt(erp.totalSales)} ج.م', style: const TextStyle(fontWeight: FontWeight.bold)))),
+                    Card(child: ListTile(title: const Text('صافي الأرباح'), trailing: Text('${AppNum.fmt(erp.totalProfit)} ج.م', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green)))),
                     ...erp.invoices.map((inv) => ListTile(
                           title: Text('فاتورة ${inv['local_temp_no']} — ${inv['customer_name']}'),
                           subtitle: Text('التاريخ: ${(inv['issued_at'] as String).substring(0, 10)}'),
-                          trailing: Text('بيع: ${inv['total_amount']} | ربح: ${inv['net_profit']}'),
+                          trailing: Text('بيع: ${AppNum.fmt(inv['total_amount'])} | ربح: ${AppNum.fmt(inv['net_profit'])}'),
                         )),
                   ],
                 ),
@@ -42,21 +43,21 @@ class ReportsCenterView extends ConsumerWidget {
                 ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Card(child: ListTile(title: const Text('إجمالي مديونية العملاء'), trailing: Text('${erp.totalCustomerDebt.toStringAsFixed(2)} ج.م'))),
-                    Card(child: ListTile(title: const Text('مستحقات موردين (داخل مصر)'), trailing: Text('${erp.totalSupplierDueEgp.toStringAsFixed(2)} ج.م'))),
-                    Card(child: ListTile(title: const Text('مستحقات موردين (خارج مصر)'), trailing: Text('\$${erp.totalSupplierDueUsd.toStringAsFixed(2)}'))),
+                    Card(child: ListTile(title: const Text('إجمالي مديونية العملاء'), trailing: Text('${AppNum.fmt(erp.totalCustomerDebt)} ج.م'))),
+                    Card(child: ListTile(title: const Text('مستحقات موردين (داخل مصر)'), trailing: Text('${AppNum.fmt(erp.totalSupplierDueEgp)} ج.م'))),
+                    Card(child: ListTile(title: const Text('مستحقات موردين (خارج مصر)'), trailing: Text('\$${AppNum.fmt(erp.totalSupplierDueUsd)}'))),
                   ],
                 ),
                 // 3. Treasury & Expenses
                 ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Card(child: ListTile(title: const Text('إجمالي المصروفات العامة'), trailing: Text('${erp.totalExpenses.toStringAsFixed(2)} ج.م'))),
-                    Card(child: ListTile(title: const Text('إجمالي الرواتب المصروفة'), trailing: Text('${erp.totalPayroll.toStringAsFixed(2)} ج.م'))),
+                    Card(child: ListTile(title: const Text('إجمالي المصروفات العامة'), trailing: Text('${AppNum.fmt(erp.totalExpenses)} ج.م'))),
+                    Card(child: ListTile(title: const Text('إجمالي الرواتب المصروفة'), trailing: Text('${AppNum.fmt(erp.totalPayroll)} ج.م'))),
                     Card(
                       child: ListTile(
                         title: const Text('صافي الدخل بعد المصروفات والرواتب', style: TextStyle(fontWeight: FontWeight.bold)),
-                        trailing: Text('${(erp.totalProfit - erp.totalExpenses - erp.totalPayroll).toStringAsFixed(2)} ج.م', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        trailing: Text('${AppNum.fmt(erp.totalProfit - erp.totalExpenses - erp.totalPayroll)} ج.م', style: const TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
                   ],

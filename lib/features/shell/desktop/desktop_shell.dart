@@ -32,7 +32,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
     final navItems = <({String key, String label, IconData icon, Widget page})>[
       (key: 'dashboard', label: 'لوحة القيادة', icon: Icons.dashboard_rounded, page: const DesktopDashboardView()),
       (key: 'invoices', label: 'الفواتير وحاسبة الرخام', icon: Icons.receipt_long_rounded, page: const DesktopInvoiceView()),
-      (key: 'items', label: 'منيو الأصناف', icon: Icons.grid_view_rounded, page: const ItemsMenuView()),
+      (key: 'items', label: 'قائمة الأصناف', icon: Icons.grid_view_rounded, page: const ItemsMenuView()),
       (key: 'customers', label: 'العملاء والموردون', icon: Icons.people_alt_rounded, page: const PartiesView()),
       (key: 'delivery', label: 'التسليم والتسلّم', icon: Icons.local_shipping_rounded, page: const DeliveryCustodyView()),
       (key: 'expenses', label: 'المصروفات والرواتب', icon: Icons.account_balance_wallet_rounded, page: const ExpensesAndHrView()),

@@ -1,6 +1,11 @@
 #include "flutter_window.h"
 
+#include <dwmapi.h>
 #include <optional>
+#include <variant>
+
+#include <flutter/method_channel.h>
+#include <flutter/standard_method_codec.h>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -26,6 +31,23 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+
+  auto theme_channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "count_marble/window_theme",
+      &flutter::StandardMethodCodec::GetInstance());
+  theme_channel->SetMethodCallHandler(
+      [hwnd = this->GetHandle()](
+          const flutter::MethodCall<flutter::EncodableValue>& call,
+          std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+        if (call.method_name() == "setDarkTitleBar") {
+          const auto* is_dark = std::get_if<bool>(call.arguments());
+          BOOL dark = (is_dark != nullptr && *is_dark) ? TRUE : FALSE;
+          ::DwmSetWindowAttribute(hwnd, 20, &dark, sizeof(dark));
+          result->Success();
+        } else {
+          result->NotImplemented();
+        }
+      });
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();

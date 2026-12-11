@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/repositories/erp_repository.dart';
 import '../../../core/security/rbac_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/number_formatter.dart';
 
 class DesktopDashboardView extends ConsumerWidget {
   const DesktopDashboardView({super.key});
@@ -22,12 +23,12 @@ class DesktopDashboardView extends ConsumerWidget {
             spacing: 16,
             runSpacing: 16,
             children: [
-              _KpiCard(title: 'إجمالي المبيعات', value: '${erp.totalSales.toStringAsFixed(2)} ج.م', icon: Icons.trending_up, accent: AppTheme.royalGold),
+              _KpiCard(title: 'إجمالي المبيعات', value: '${AppNum.fmt(erp.totalSales)} ج.م', icon: Icons.trending_up, accent: AppTheme.royalGold),
               if (rbac.canViewProfit)
-                _KpiCard(title: 'صافي الأرباح', value: '${erp.totalProfit.toStringAsFixed(2)} ج.م', icon: Icons.savings_rounded, accent: Colors.green),
-              _KpiCard(title: 'مديونية العملاء', value: '${erp.totalCustomerDebt.toStringAsFixed(2)} ج.م', icon: Icons.people_rounded, accent: AppTheme.royalNavy),
-              _KpiCard(title: 'موردين (محلي / خارجي)', value: '${erp.totalSupplierDueEgp.toStringAsFixed(0)} ج.م | \$${erp.totalSupplierDueUsd.toStringAsFixed(0)}', icon: Icons.local_shipping, accent: Colors.deepOrange),
-              _KpiCard(title: 'المصروفات والرواتب', value: '${(erp.totalExpenses + erp.totalPayroll).toStringAsFixed(2)} ج.م', icon: Icons.account_balance_wallet, accent: Colors.purple),
+                _KpiCard(title: 'صافي الأرباح', value: '${AppNum.fmt(erp.totalProfit)} ج.م', icon: Icons.savings_rounded, accent: Colors.green),
+              _KpiCard(title: 'مديونية العملاء', value: '${AppNum.fmt(erp.totalCustomerDebt)} ج.م', icon: Icons.people_rounded, accent: AppTheme.royalNavy),
+              _KpiCard(title: 'موردين (محلي / خارجي)', value: '${AppNum.fmt(erp.totalSupplierDueEgp)} ج.م | \$${AppNum.fmt(erp.totalSupplierDueUsd)}', icon: Icons.local_shipping, accent: Colors.deepOrange),
+              _KpiCard(title: 'المصروفات والرواتب', value: '${AppNum.fmt(erp.totalExpenses + erp.totalPayroll)} ج.م', icon: Icons.account_balance_wallet, accent: Colors.purple),
             ],
           ),
           const SizedBox(height: 24),
